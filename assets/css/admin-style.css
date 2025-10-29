@@ -1,0 +1,260 @@
+/**
+ * User Notes Manager - Admin Styles
+ *
+ * Styles for the admin interface of the User Notes Manager plugin.
+ */
+
+/* Main container */
+.unm-admin-wrap {
+    margin: 20px 20px 20px 0;
+}
+
+.unm-container {
+    max-width: 1200px;
+}
+
+/* Add Note Section */
+.unm-add-note-section {
+    background: #fff;
+    border: 1px solid #ccd0d4;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+    padding: 20px;
+    margin-bottom: 30px;
+    border-radius: 4px;
+}
+
+.unm-add-note-section h2 {
+    margin-top: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+/* Form styling */
+#unm-add-note-form .form-table th {
+    width: 150px;
+    padding: 15px 10px 15px 0;
+}
+
+#unm-add-note-form .form-table td {
+    padding: 15px 10px;
+}
+
+#unm_user_id {
+    min-width: 300px;
+}
+
+#unm_note {
+    width: 100%;
+    max-width: 600px;
+}
+
+/* Loading state */
+.unm-loading {
+    margin-left: 10px;
+    color: #646970;
+}
+
+.unm-loading .spinner {
+    float: none;
+    margin: 0 5px 0 0;
+}
+
+/* Messages */
+.unm-message {
+    margin: 15px 0;
+    padding: 10px 15px;
+    border-radius: 4px;
+    border-left: 4px solid;
+}
+
+.unm-message.success {
+    background: #ecf7ed;
+    border-left-color: #46b450;
+    color: #2c5a2e;
+}
+
+.unm-message.error {
+    background: #fcf0f1;
+    border-left-color: #dc3232;
+    color: #761919;
+}
+
+/* Notes List Section */
+.unm-notes-list-section {
+    background: #fff;
+    border: 1px solid #ccd0d4;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+    padding: 20px;
+    border-radius: 4px;
+}
+
+.unm-notes-list-section h2 {
+    margin-top: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.unm-notes-count {
+    color: #646970;
+    font-weight: normal;
+    font-size: 14px;
+}
+
+.unm-no-notes {
+    padding: 30px;
+    text-align: center;
+    color: #646970;
+    font-style: italic;
+}
+
+/* Notes table */
+#unm-notes-table {
+    margin-top: 15px;
+}
+
+#unm-notes-table .column-id {
+    width: 60px;
+}
+
+#unm-notes-table .column-user {
+    width: 200px;
+}
+
+#unm-notes-table .column-note {
+    width: auto;
+}
+
+#unm-notes-table .column-date {
+    width: 180px;
+}
+
+#unm-notes-table .column-actions {
+    width: 100px;
+    text-align: center;
+}
+
+#unm-notes-table td {
+    vertical-align: middle;
+}
+
+#unm-notes-table .column-note {
+    word-wrap: break-word;
+    white-space: normal;
+    max-width: 500px;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+}
+
+.unm-user-id {
+    color: #646970;
+    font-size: 12px;
+}
+
+/* Delete button */
+.unm-delete-btn {
+    background: #dc3232;
+    border-color: #ba281e;
+    color: #fff;
+}
+
+.unm-delete-btn:hover,
+.unm-delete-btn:focus {
+    background: #ba281e;
+    border-color: #a0231c;
+    color: #fff;
+}
+
+.unm-delete-btn:active {
+    box-shadow: inset 0 2px 0 #a0231c;
+}
+
+.unm-delete-btn.deleting {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* Row animation for deletion */
+.unm-note-row-deleting {
+    opacity: 0.5;
+    background: #fcf0f1;
+    transition: opacity 0.3s ease, background 0.3s ease;
+}
+
+/* Fade in animation for new notes */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.unm-note-row-new {
+    animation: fadeIn 0.5s ease;
+}
+
+/* Responsive design */
+@media screen and (max-width: 782px) {
+    #unm-add-note-form .form-table th,
+    #unm-add-note-form .form-table td {
+        display: block;
+        width: 100%;
+        padding: 10px 0;
+    }
+
+    #unm_user_id,
+    #unm_note {
+        max-width: 100%;
+    }
+
+    #unm-notes-table .column-id,
+    #unm-notes-table .column-user,
+    #unm-notes-table .column-date,
+    #unm-notes-table .column-actions {
+        display: none;
+    }
+
+    #unm-notes-table td.column-note {
+        display: block;
+        padding: 15px;
+    }
+
+    #unm-notes-table td.column-note::before {
+        content: "Note #" attr(data-note-id) ": ";
+        font-weight: bold;
+        display: block;
+        margin-bottom: 5px;
+    }
+}
+
+/* Submit button states */
+#unm-submit-btn:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* Empty state styling */
+.unm-notes-list-section table {
+    border-collapse: collapse;
+}
+
+/* Hover effect on table rows */
+#unm-notes-table tbody tr:hover {
+    background: #f6f7f7;
+}
+
+/* Focus states for accessibility */
+#unm_user_id:focus,
+#unm_note:focus {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 1px #2271b1;
+    outline: 2px solid transparent;
+}
+
+.unm-delete-btn:focus {
+    box-shadow: 0 0 0 1px #fff, 0 0 0 3px #dc3232;
+    outline: 2px solid transparent;
+}
