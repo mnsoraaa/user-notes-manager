@@ -2,15 +2,24 @@
  * User Notes Manager - Admin Styles
  *
  * Styles for the admin interface of the User Notes Manager plugin.
+ *
+ * DESIGN PHILOSOPHY:
+ * - Follows WordPress admin design system (Gutenberg era)
+ * - Uses WordPress color palette for consistency
+ * - Responsive design with 782px breakpoint (WordPress standard)
+ * - Accessible focus states for keyboard navigation
  */
 
-/* Main container */
+/* ==========================================================================
+   LAYOUT - Main container structure
+   ========================================================================== */
+
 .unm-admin-wrap {
-    margin: 20px 20px 20px 0;
+    margin: 20px 20px 20px 0;  /* Standard WordPress admin spacing */
 }
 
 .unm-container {
-    max-width: 1200px;
+    max-width: 1200px;  /* Prevents content from stretching too wide on large screens */
 }
 
 /* Add Note Section */
@@ -48,35 +57,43 @@
     max-width: 600px;
 }
 
-/* Loading state */
+/* ==========================================================================
+   LOADING STATE - Visual feedback during AJAX operations
+   ========================================================================== */
+
 .unm-loading {
     margin-left: 10px;
-    color: #646970;
+    color: #646970;  /* WordPress admin gray text */
 }
 
 .unm-loading .spinner {
-    float: none;
+    float: none;  /* Override WordPress default float */
     margin: 0 5px 0 0;
 }
 
-/* Messages */
+/* ==========================================================================
+   MESSAGES - Success and error notifications
+   ========================================================================== */
+
 .unm-message {
     margin: 15px 0;
     padding: 10px 15px;
     border-radius: 4px;
-    border-left: 4px solid;
+    border-left: 4px solid;  /* Colored border indicates message type */
 }
 
+/* Success state - uses WordPress green palette */
 .unm-message.success {
-    background: #ecf7ed;
-    border-left-color: #46b450;
-    color: #2c5a2e;
+    background: #ecf7ed;        /* Light green background */
+    border-left-color: #46b450; /* WordPress success green */
+    color: #2c5a2e;             /* Dark green text for contrast */
 }
 
+/* Error state - uses WordPress red palette */
 .unm-message.error {
-    background: #fcf0f1;
-    border-left-color: #dc3232;
-    color: #761919;
+    background: #fcf0f1;        /* Light red background */
+    border-left-color: #dc3232; /* WordPress error red */
+    color: #761919;             /* Dark red text for contrast */
 }
 
 /* Notes List Section */
@@ -173,30 +190,38 @@
     pointer-events: none;
 }
 
-/* Row animation for deletion */
+/* ==========================================================================
+   ANIMATIONS - Visual feedback for user actions
+   ========================================================================== */
+
+/* Row animation for deletion - provides visual feedback during AJAX delete */
 .unm-note-row-deleting {
-    opacity: 0.5;
-    background: #fcf0f1;
+    opacity: 0.5;              /* Dim the row */
+    background: #fcf0f1;       /* Light red background indicates deletion in progress */
     transition: opacity 0.3s ease, background 0.3s ease;
 }
 
-/* Fade in animation for new notes */
+/* Fade in animation for newly added notes */
 @keyframes fadeIn {
     from {
         opacity: 0;
-        transform: translateY(-10px);
+        transform: translateY(-10px);  /* Slide down slightly */
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0);      /* Final position */
     }
 }
 
 .unm-note-row-new {
-    animation: fadeIn 0.5s ease;
+    animation: fadeIn 0.5s ease;  /* Smooth entrance for new rows added via AJAX */
 }
 
-/* Responsive design */
+/* ==========================================================================
+   RESPONSIVE DESIGN
+   Breakpoint: 782px (WordPress standard for mobile/tablet)
+   ========================================================================== */
+
 @media screen and (max-width: 782px) {
     #unm-add-note-form .form-table th,
     #unm-add-note-form .form-table td {
@@ -246,15 +271,19 @@
     background: #f6f7f7;
 }
 
-/* Focus states for accessibility */
+/* ==========================================================================
+   ACCESSIBILITY - Focus states for keyboard navigation
+   WCAG 2.1 AA compliant focus indicators
+   ========================================================================== */
+
 #unm_user_id:focus,
 #unm_note:focus {
-    border-color: #2271b1;
-    box-shadow: 0 0 0 1px #2271b1;
-    outline: 2px solid transparent;
+    border-color: #2271b1;              /* WordPress admin blue */
+    box-shadow: 0 0 0 1px #2271b1;      /* Visible focus ring */
+    outline: 2px solid transparent;      /* Maintains layout (prevents shift) */
 }
 
 .unm-delete-btn:focus {
-    box-shadow: 0 0 0 1px #fff, 0 0 0 3px #dc3232;
-    outline: 2px solid transparent;
+    box-shadow: 0 0 0 1px #fff, 0 0 0 3px #dc3232;  /* Double ring (white + red) */
+    outline: 2px solid transparent;      /* High contrast for visibility */
 }

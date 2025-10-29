@@ -4,6 +4,9 @@
  *
  * Handles all database operations for the User Notes Manager plugin.
  * Uses $wpdb for secure and efficient database interactions.
+ *
+ * SECURITY: All database queries use prepared statements to prevent SQL injection.
+ * This class is the ONLY place where direct database operations should occur.
  */
 
 // Prevent direct access to this file
@@ -33,6 +36,7 @@ class UNM_Database {
 	public function __construct() {
 		global $wpdb;
 		$this->wpdb       = $wpdb;
+		// Use WordPress table prefix (default: wp_) to follow WordPress conventions
 		$this->table_name = $wpdb->prefix . 'user_notes';
 	}
 
@@ -43,11 +47,14 @@ class UNM_Database {
 	 * Creates a table to store user notes with proper charset and collation.
 	 */
 	public function create_table() {
-		// Get the charset and collation that WordPress is using
+		// Get the charset and collation that WordPress is using (utf8mb4 recommended)
 		$charset_collate = $this->wpdb->get_charset_collate();
 
 		// SQL statement to create the table
-		// Note: dbDelta requires specific formatting (two spaces after PRIMARY KEY)
+		// IMPORTANT: dbDelta() requires very specific formatting:
+		//  - Two spaces (not one) after PRIMARY KEY
+		//  - No spaces around DEFAULT values
+		//  - Space before opening parenthesis in KEY definitions
 		$sql = "CREATE TABLE {$this->table_name} (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 			user_id bigint(20) unsigned NOT NULL,
@@ -57,10 +64,10 @@ class UNM_Database {
 			KEY user_id (user_id)
 		) $charset_collate;";
 
-		// Load the dbDelta function
+		// Load the dbDelta function (WordPress database upgrade utility)
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
-		// Execute the SQL (dbDelta handles updates gracefully)
+		// Execute the SQL - dbDelta intelligently creates or updates tables
 		dbDelta( $sql );
 	}
 
@@ -72,36 +79,37 @@ class UNM_Database {
 	 * @return int|false The insert ID on success, false on failure
 	 */
 	public function create_note( $user_id, $note ) {
-		// Sanitize inputs
-		$user_id = absint( $user_id );
-		$note    = sanitize_textarea_field( trim( $note ) );
+		// STEP 1: Sanitize inputs (always sanitize first!)
+		$user_id = absint( $user_id ); // Converts to positive integer
+		$note    = sanitize_textarea_field( trim( $note ) ); // Removes HTML tags and extra whitespace
 
-		// Validate that user exists
+		// STEP 2: Validate that user exists in WordPress
 		if ( ! get_userdata( $user_id ) ) {
 			return false;
 		}
 
-		// Validate note is not empty
+		// STEP 3: Validate note is not empty after sanitization
 		if ( empty( $note ) ) {
 			return false;
 		}
 
-		// Insert the note using prepared statement (secure against SQL injection)
+		// STEP 4: Insert using $wpdb->insert() which automatically prepares the statement
+		// SECURITY: The format array (%d, %s) tells WordPress how to sanitize each value
 		$result = $this->wpdb->insert(
 			$this->table_name,
 			array(
 				'user_id'    => $user_id,
 				'note'       => $note,
-				'created_at' => current_time( 'mysql' ),
+				'created_at' => current_time( 'mysql' ), // WordPress time in MySQL format
 			),
 			array(
-				'%d', // user_id is integer
+				'%d', // user_id is integer (digit)
 				'%s', // note is string
 				'%s', // created_at is string (datetime)
 			)
 		);
 
-		// Return the insert ID if successful, false otherwise
+		// Return the auto-generated ID of the inserted row, or false on failure
 		return $result ? $this->wpdb->insert_id : false;
 	}
 
@@ -112,11 +120,12 @@ class UNM_Database {
 	 * @return array Array of note objects
 	 */
 	public function get_notes( $user_id = null ) {
-		// If user_id is provided, get notes for that user only
+		// If user_id is provided, filter notes for that specific user
 		if ( null !== $user_id ) {
 			$user_id = absint( $user_id );
 
-			// Use prepared statement for security
+			// SECURITY: Use $wpdb->prepare() to safely insert user_id into query
+			// %d placeholder prevents SQL injection by ensuring it's treated as integer
 			$results = $this->wpdb->get_results(
 				$this->wpdb->prepare(
 					"SELECT n.*, u.display_name
@@ -128,8 +137,8 @@ class UNM_Database {
 				)
 			);
 		} else {
-			// Get all notes (no user_id filter)
-			// Join with users table to get display name
+			// Get all notes (no filtering) - no prepare() needed since no user input
+			// LEFT JOIN ensures we get notes even if user was deleted
 			$results = $this->wpdb->get_results(
 				"SELECT n.*, u.display_name
 				FROM {$this->table_name} n
@@ -138,6 +147,7 @@ class UNM_Database {
 			);
 		}
 
+		// Always return an array (empty if no results) for consistent return type
 		return $results ? $results : array();
 	}
 

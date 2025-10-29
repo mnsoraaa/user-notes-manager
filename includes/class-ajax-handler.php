@@ -35,17 +35,19 @@ class UNM_AJAX_Handler {
 	 * Security: Verifies nonce and user capabilities
 	 */
 	public function add_note() {
-		// Verify nonce for security
+		// SECURITY CHECK #1: Verify nonce to prevent CSRF (Cross-Site Request Forgery)
+		// The nonce is generated in PHP and verified here to ensure request came from our form
 		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( $_POST['nonce'], 'unm_nonce' ) ) {
 			wp_send_json_error(
 				array(
 					'message' => __( 'Security check failed.', 'user-notes-manager' ),
 				),
-				403
+				403 // HTTP 403 Forbidden status code
 			);
 		}
 
-		// Check user capabilities
+		// SECURITY CHECK #2: Verify user has admin capabilities
+		// Only administrators should be able to add notes
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error(
 				array(
@@ -55,7 +57,7 @@ class UNM_AJAX_Handler {
 			);
 		}
 
-		// Get and sanitize input data
+		// Sanitize input data from AJAX request (always sanitize user input!)
 		$user_id = isset( $_POST['user_id'] ) ? absint( $_POST['user_id'] ) : 0;
 		$note    = isset( $_POST['note'] ) ? sanitize_textarea_field( $_POST['note'] ) : '';
 

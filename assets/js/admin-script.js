@@ -2,10 +2,13 @@
  * User Notes Manager - Admin JavaScript
  *
  * Handles AJAX operations for adding and deleting notes dynamically.
+ * Uses jQuery for DOM manipulation and AJAX requests.
+ *
+ * PATTERN: IIFE (Immediately Invoked Function Expression) prevents global namespace pollution
  */
 
 (function($) {
-    'use strict';
+    'use strict'; // Enable strict mode for better error checking
 
     /**
      * Document ready function
@@ -65,12 +68,12 @@
             $loading.show();
             $message.hide();
 
-            // Prepare AJAX data
+            // Prepare AJAX data structure (sent to WordPress AJAX handler)
             var data = {
-                action: 'unm_add_note',
-                nonce: unmData.nonce,
-                user_id: userId,
-                note: note
+                action: 'unm_add_note',              // WordPress action hook name (wp_ajax_{action})
+                nonce: unmData.nonce,                // Security token from PHP (prevents CSRF)
+                user_id: userId,                     // Selected user ID
+                note: note                           // Note content
             };
 
             // Send AJAX request
@@ -282,19 +285,24 @@
         },
 
         /**
-         * Escape HTML to prevent XSS
+         * Escape HTML to prevent XSS (Cross-Site Scripting) attacks
+         *
+         * SECURITY: Critical function! Converts special HTML characters to HTML entities
+         * This prevents malicious code from being executed when inserting user data into DOM
          *
          * @param {string} text The text to escape
-         * @return {string} Escaped text
+         * @return {string} Escaped text safe for HTML insertion
          */
         escapeHtml: function(text) {
+            // Map of dangerous characters to their safe HTML entity equivalents
             var map = {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
+                '&': '&amp;',   // Must be first to avoid double-escaping
+                '<': '&lt;',    // Prevents HTML tag injection
+                '>': '&gt;',    // Prevents HTML tag injection
+                '"': '&quot;',  // Prevents attribute injection
+                "'": '&#039;'   // Prevents attribute injection
             };
+            // Replace all dangerous characters with their HTML entity equivalents
             return String(text).replace(/[&<>"']/g, function(m) { return map[m]; });
         }
     };

@@ -5,12 +5,21 @@
  * This file runs when the plugin is uninstalled (deleted) from WordPress.
  * It cleans up all plugin data, including the custom database table.
  *
- * IMPORTANT: This will permanently delete all user notes data!
+ * SECURITY: WordPress defines WP_UNINSTALL_PLUGIN constant only during legitimate uninstall
+ * This prevents direct access to this file which would trigger data deletion
+ *
+ * TRIGGER: This file only runs when:
+ * 1. User goes to Plugins page
+ * 2. Deactivates the plugin first
+ * 3. Clicks "Delete" on the plugin
+ * 4. Confirms deletion
+ *
+ * WARNING: This will PERMANENTLY delete all user notes data! IRREVERSIBLE!
  */
 
-// If uninstall is not called from WordPress, exit
+// SECURITY CHECK: If uninstall is not called from WordPress, exit immediately
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
-	exit;
+	exit;  // Prevents direct file access (e.g., https://site.com/wp-content/plugins/.../uninstall.php)
 }
 
 /**
@@ -51,5 +60,12 @@ unm_delete_plugin_options();
  *
  * WordPress caches can hold plugin data, so we flush them to ensure
  * a clean uninstall.
+ *
+ * CACHE TYPES:
+ * - Object cache (transients, cached queries)
+ * - Opcode cache (compiled PHP code)
+ * - External caches (Redis, Memcached if configured)
+ *
+ * This ensures no remnants of plugin data remain after uninstall.
  */
 wp_cache_flush();

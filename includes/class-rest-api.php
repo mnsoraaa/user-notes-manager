@@ -38,23 +38,26 @@ class UNM_REST_API {
 
 	/**
 	 * Register REST API routes
+	 *
+	 * PATTERN: WordPress REST API uses register_rest_route() to define endpoints
+	 * Each route needs: namespace, route pattern, and configuration array
 	 */
 	public function register_routes() {
 		// Route: GET /wp-json/user-notes/v1/notes/{user_id}
 		// Get notes for a specific user
 		register_rest_route(
-			$this->namespace,
-			'/notes/(?P<user_id>\d+)',
+			$this->namespace,                    // Namespace: 'user-notes/v1'
+			'/notes/(?P<user_id>\d+)',          // REGEX: (?P<name>pattern) creates named parameter
 			array(
-				'methods'             => WP_REST_Server::READABLE,
+				'methods'             => WP_REST_Server::READABLE,  // GET request
 				'callback'            => array( $this, 'get_user_notes' ),
-				'permission_callback' => array( $this, 'check_permission' ),
+				'permission_callback' => array( $this, 'check_permission' ),  // REQUIRED in WP 5.5+
 				'args'                => array(
 					'user_id' => array(
 						'required'          => true,
 						'type'              => 'integer',
-						'sanitize_callback' => 'absint',
-						'validate_callback' => array( $this, 'validate_user_id' ),
+						'sanitize_callback' => 'absint',                        // Converts to positive integer
+						'validate_callback' => array( $this, 'validate_user_id' ),  // Custom validation
 						'description'       => __( 'The user ID to fetch notes for.', 'user-notes-manager' ),
 					),
 				),
@@ -129,6 +132,9 @@ class UNM_REST_API {
 	/**
 	 * Prepare notes data for REST response
 	 *
+	 * DATA TRANSFORMATION: Converts raw database objects into structured JSON-friendly arrays
+	 * This layer ensures consistent API output format and adds computed fields
+	 *
 	 * @param array $notes Array of note objects from database
 	 * @return array Formatted notes array
 	 */
@@ -137,13 +143,13 @@ class UNM_REST_API {
 
 		foreach ( $notes as $note ) {
 			$prepared_notes[] = array(
-				'id'           => (int) $note->id,
+				'id'           => (int) $note->id,            // Type casting ensures JSON numbers
 				'user_id'      => (int) $note->user_id,
 				'display_name' => $note->display_name ? $note->display_name : __( 'Unknown User', 'user-notes-manager' ),
-				'note'         => $note->note,
-				'created_at'   => $note->created_at,
-				'created_date' => date_i18n( get_option( 'date_format' ), strtotime( $note->created_at ) ),
-				'created_time' => date_i18n( get_option( 'time_format' ), strtotime( $note->created_at ) ),
+				'note'         => $note->note,                // Already sanitized in database
+				'created_at'   => $note->created_at,          // Raw MySQL datetime (2025-01-15 14:30:00)
+				'created_date' => date_i18n( get_option( 'date_format' ), strtotime( $note->created_at ) ),  // Formatted date
+				'created_time' => date_i18n( get_option( 'time_format' ), strtotime( $note->created_at ) ),  // Formatted time
 			);
 		}
 
@@ -153,11 +159,20 @@ class UNM_REST_API {
 	/**
 	 * Check if user has permission to access the endpoint
 	 *
+	 * SECURITY: Permission callback is REQUIRED in WordPress 5.5+
+	 * Returns false = 401 Unauthorized, Returns true = allows access
+	 *
+	 * AUTHENTICATION METHODS (in order of execution):
+	 * 1. Cookie-based (logged in to WordPress admin)
+	 * 2. Application Passwords (production recommended)
+	 * 3. Basic Auth via mu-plugin (local development only)
+	 *
 	 * @return bool True if user is authenticated, false otherwise
 	 */
 	public function check_permission() {
 		// Allow only authenticated users to access the endpoint
 		// You can customize this to be more restrictive (e.g., only admins)
+		// Example: return current_user_can( 'manage_options' );
 		return is_user_logged_in();
 	}
 

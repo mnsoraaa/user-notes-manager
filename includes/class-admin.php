@@ -33,12 +33,14 @@ class UNM_Admin {
 	 * Add admin menu page under Tools
 	 */
 	public function add_admin_menu() {
+		// add_management_page() creates a submenu item under Tools in WordPress admin
+		// SECURITY: Only users with 'manage_options' capability (admins) can access
 		add_management_page(
-			__( 'User Notes Manager', 'user-notes-manager' ),  // Page title
-			__( 'User Notes', 'user-notes-manager' ),          // Menu title
-			'manage_options',                                  // Capability required
-			'user-notes-manager',                              // Menu slug
-			array( $this, 'render_admin_page' )                // Callback function
+			__( 'User Notes Manager', 'user-notes-manager' ),  // Page title (browser tab)
+			__( 'User Notes', 'user-notes-manager' ),          // Menu title (sidebar)
+			'manage_options',                                  // Capability required (admin only)
+			'user-notes-manager',                              // Menu slug (unique identifier)
+			array( $this, 'render_admin_page' )                // Callback function to render page
 		);
 	}
 
@@ -70,7 +72,11 @@ class UNM_Admin {
 					<h2><?php esc_html_e( 'Add New Note', 'user-notes-manager' ); ?></h2>
 
 					<form id="unm-add-note-form" method="post" action="">
-						<?php wp_nonce_field( 'unm_add_note_action', 'unm_add_note_nonce' ); ?>
+						<?php
+						// SECURITY: wp_nonce_field() creates a hidden field to prevent CSRF attacks
+						// When form is submitted, WordPress verifies this token wasn't forged
+						wp_nonce_field( 'unm_add_note_action', 'unm_add_note_nonce' );
+						?>
 
 						<table class="form-table">
 							<tr>
